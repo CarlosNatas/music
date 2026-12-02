@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para mi Bonita ❤️ De Carlos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #fff5f7 0%, #ffe4e6 50%, #fecdd3 100%);
+            color: #4c0519;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-romantic { font-family: 'Great Vibes', cursive; }
+        .font-serif-elegant { font-family: 'Playfair Display', serif; }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.13); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.09); }
+        }
+        .animate-heartbeat { animation: heartbeat 2.2s infinite ease-in-out; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(1.5deg); }
+        }
+        .animate-float { animation: float 4.5s ease-in-out infinite; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+        .animate-shake { animation: shake 0.45s ease-in-out; }
+
+        .rose-glow { text-shadow: 0 4px 20px rgba(225, 29, 72, 0.24); }
+        .card-soft-shadow {
+            box-shadow: 0 12px 32px -5px rgba(225, 29, 72, 0.14), 0 4px 12px -2px rgba(244, 63, 94, 0.07);
+        }
+
+        .screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.35rem 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(16px) scale(0.99);
+            transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow-y: auto;
+        }
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+
+        .perspective-1000 { perspective: 1000px; }
+        .polaroid-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+        .polaroid-flipped { transform: rotateY(180deg); }
+        .polaroid-front, .polaroid-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.35rem;
+        }
+        .polaroid-back { transform: rotateY(180deg); }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(244, 63, 94, 0.35) 0%, rgba(255, 255, 255, 0) 70%);
+            animation: rise linear infinite;
+            z-index: 0;
+        }
+        @keyframes rise {
+            0% { transform: translateY(105vh) scale(0.6); opacity: 0; }
+            20% { opacity: 0.7; }
+            80% { opacity: 0.5; }
+            100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+        }
+        .screen::-webkit-scrollbar,
+        .lyrics-scroll::-webkit-scrollbar { display: none; }
+        .lyrics-scroll {
+            -webkit-overflow-scrolling: touch;
+            user-select: text;
+        }
+
+        /* Selectores de fecha libres para tocar y desplegar en móvil */
+        .date-select {
+            appearance: menulist;
+            -webkit-appearance: menulist;
+            touch-action: auto;
+            user-select: auto;
+            -webkit-user-select: auto;
+            position: relative;
+            z-index: 30;
+        }
+    </style>
+</head>
+<body class="h-[100dvh] w-screen relative flex justify-center items-center">
+
+    <div id="app-container" class="relative w-full max-w-md h-[100dvh] bg-gradient-to-b from-white via-[#fff5f7] to-[#ffe4e6] shadow-[0_20px_50px_rgba(225,29,72,0.15)] overflow-hidden flex flex-col border-x border-rose-100">
+        
+        <div id="particles-container" class="absolute inset-0 pointer-events-none z-0"></div>
+
+        <!-- REPRODUCTORES DE AUDIO HTML5 -->
+        <audio id="bg-music" loop preload="auto" playsinline></audio>
+        <audio id="special-song" preload="auto" playsinline></audio>
+
+        <!-- Barra Superior (visible al desbloquear en pantallas 1 a 5) -->
+        <header id="top-bar" class="hidden relative z-30 flex justify-between items-center px-5 pt-4 pb-1">
+            <div class="flex space-x-1.5" id="progress-dots">
+                <span class="w-6 h-1.5 rounded-full bg-rose-600 transition-all duration-300"></span>
+                <span class="w-2 h-1.5 rounded-full bg-rose-200 transition-all duration-300"></span>
+                <span class="w-2 h-1.5 rounded-full bg-rose-200 transition-all duration-300"></span>
+                <span class="w-2 h-1.5 rounded-full bg-rose-200 transition-all duration-300"></span>
+                <span class="w-2 h-1.5 rounded-full bg-rose-200 transition-all duration-300"></span>
+            </div>
+
+            <button id="music-toggle" onclick="toggleMusic()" class="flex items-center space-x-1.5 bg-white/90 backdrop-blur-md border border-rose-200 px-3 py-1.5 rounded-full text-xs font-medium text-rose-700 shadow-sm active:scale-95 transition">
+                <span id="music-icon">🔇</span>
+                <span id="music-text">Música</span>
+            </button>
+        </header>
+
+        <!-- Aviso discreto solo si el navegador bloquea o no puede cargar el audio -->
+        <div id="audio-status-banner" class="hidden relative z-30 mx-5 mt-1 bg-white/95 border border-rose-200 rounded-2xl px-3 py-2 text-center shadow-sm">
+            <p id="audio-status-text" class="text-[11px] text-rose-800 font-medium">
+                Toca el botón "Música" arriba para activar el audio.
+            </p>
+        </div>
+
+        <!-- =========================================================
+             PANTALLA 0: BLOQUEO CON FECHA DE ANIVERSARIO (02/12/2006)
+             ========================================================= -->
+        <section id="screen-0" class="screen active z-20 text-center">
+            <div class="mt-4">
+                <span class="inline-block px-4 py-1 rounded-full bg-white/90 border border-rose-200 text-rose-600 text-[11px] font-semibold tracking-widest uppercase shadow-sm">
+                    Acceso Privado • Solo para ti
+                </span>
+            </div>
+
+            <div class="my-auto flex flex-col items-center w-full">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center shadow-[0_12px_28px_rgba(225,29,72,0.3)] border-4 border-white mb-5 animate-heartbeat">
+                    <span class="text-3xl text-white">🔒</span>
+                </div>
+
+                <h1 class="font-romantic text-5xl text-rose-600 rose-glow mb-2">Para mi Bonita</h1>
+                <p class="font-serif-elegant italic text-base text-rose-900/85 mb-6 px-4">
+                    "Coloca la clave que es nuestra fecha"
+                </p>
+
+                <div id="lock-card" class="w-full bg-white/95 backdrop-blur-md border border-rose-200 rounded-3xl p-5 card-soft-shadow relative z-30">
+                    <p class="text-[11px] uppercase tracking-wider text-rose-500 font-semibold mb-3">
+                        Elige el día, mes y año especial
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-2 mb-3">
+                        <!-- DÍA -->
+                        <div class="text-left">
+                            <label for="select-day" class="block text-[10px] font-semibold text-rose-700/80 uppercase mb-1 pl-1">Día</label>
+                            <select id="select-day" class="date-select w-full bg-rose-50 border border-rose-200 rounded-xl py-3 px-2 text-xs font-semibold text-rose-950 focus:outline-none focus:border-rose-500">
+                                <option value="">Día</option>
+                            </select>
+                        </div>
+
+                        <!-- MES -->
+                        <div class="text-left">
+                            <label for="select-month" class="block text-[10px] font-semibold text-rose-700/80 uppercase mb-1 pl-1">Mes</label>
+                            <select id="select-month" class="date-select w-full bg-rose-50 border border-rose-200 rounded-xl py-3 px-2 text-xs font-semibold text-rose-950 focus:outline-none focus:border-rose-500">
+                                <option value="">Mes</option>
+                                <option value="01">01 - Ene</option>
+                                <option value="02">02 - Feb</option>
+                                <option value="03">03 - Mar</option>
+                                <option value="04">04 - Abr</option>
+                                <option value="05">05 - May</option>
+                                <option value="06">06 - Jun</option>
+                                <option value="07">07 - Jul</option>
+                                <option value="08">08 - Ago</option>
+                                <option value="09">09 - Sep</option>
+                                <option value="10">10 - Oct</option>
+                                <option value="11">11 - Nov</option>
+                                <option value="12">12 - Dic</option>
+                            </select>
+                        </div>
+
+                        <!-- AÑO -->
+                        <div class="text-left">
+                            <label for="select-year" class="block text-[10px] font-semibold text-rose-700/80 uppercase mb-1 pl-1">Año</label>
+                            <select id="select-year" class="date-select w-full bg-rose-50 border border-rose-200 rounded-xl py-3 px-2 text-xs font-semibold text-rose-950 focus:outline-none focus:border-rose-500">
+                                <option value="">Año</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <p id="lock-error" class="hidden text-xs text-red-600 font-medium mt-2">
+                        Esa no es nuestra fecha, mi amor... Pista: el día en que nos casamos 💍
+                    </p>
+                </div>
+            </div>
+
+            <div class="mb-4 relative z-30">
+                <button type="button" onclick="checkDatePassword()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-semibold text-base shadow-[0_10px_25px_rgba(225,29,72,0.35)] active:scale-95 transition flex items-center justify-center space-x-2">
+                    <span>Abrir nuestro regalo</span>
+                    <span>❤️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PANTALLA 1: CARÁTULA DE BIENVENIDA
+             ========================================================= -->
+        <section id="screen-1" class="screen z-10 text-center">
+            <div class="mt-2">
+                <span class="inline-block px-4 py-1 rounded-full bg-white/90 border border-rose-200 text-rose-600 text-[11px] font-semibold tracking-widest uppercase shadow-sm">
+                    Más de 20 años de amor
+                </span>
+            </div>
+
+            <div class="my-auto flex flex-col items-center">
+                <div onclick="goToScreen(2)" class="relative cursor-pointer group mb-6 animate-float">
+                    <div class="w-40 h-28 bg-gradient-to-br from-white to-rose-50 rounded-2xl shadow-[0_15px_35px_rgba(225,29,72,0.18)] flex items-center justify-center border border-rose-200 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-0 h-0 border-l-[80px] border-l-transparent border-r-[80px] border-r-transparent border-t-[58px] border-t-rose-100"></div>
+                        <div class="z-10 w-12 h-12 bg-gradient-to-br from-rose-500 to-red-600 rounded-full flex items-center justify-center shadow-md border-2 border-white animate-heartbeat">
+                            <span class="text-white text-xl">❤️</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h1 class="font-romantic text-6xl text-rose-600 rose-glow mb-2">Para mi Bonita</h1>
+                <p class="font-serif-elegant italic text-lg text-rose-900/85 mb-3">De Carlos, con todo mi corazón</p>
+                <p class="text-xs text-rose-900/75 max-w-xs leading-relaxed bg-white/70 border border-rose-100 rounded-2xl p-3.5">
+                    "Son más de 20 años de amor a tu lado, y cada día sigo agradeciendo a la vida por haberte puesto en mi camino."
+                </p>
+            </div>
+
+            <div class="mb-3">
+                <button onclick="goToScreen(2)" class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-semibold text-base shadow-[0_10px_25px_rgba(225,29,72,0.35)] active:scale-95 transition flex items-center justify-center space-x-2">
+                    <span>Nuestra Historia</span>
+                    <span>❤️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PANTALLA 2: TIEMPO JUNTOS
+             ========================================================= -->
+        <section id="screen-2" class="screen z-10">
+            <div class="text-center mt-1">
+                <h2 class="font-romantic text-4xl text-rose-600 rose-glow">Nuestra Historia en el Tiempo</h2>
+                <p class="text-xs text-rose-800/75 mt-1">Más de dos décadas amándote cada segundo</p>
+            </div>
+
+            <div class="my-auto space-y-3">
+                <div class="bg-white/90 backdrop-blur-md border border-rose-100 rounded-2xl p-4 card-soft-shadow">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-semibold text-rose-600 uppercase tracking-wider">✨ Cuando te vi por primera vez</span>
+                        <span class="text-xs font-medium text-rose-500">07 Feb 2000</span>
+                    </div>
+                    <div id="timer-met" class="text-sm font-semibold text-rose-950">Calculando...</div>
+                </div>
+
+                <div class="bg-white/90 backdrop-blur-md border border-rose-100 rounded-2xl p-4 card-soft-shadow">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-semibold text-rose-600 uppercase tracking-wider">💑 Cuando me dijiste que sí</span>
+                        <span class="text-xs font-medium text-rose-500">01 Mar 2000</span>
+                    </div>
+                    <div id="timer-dating" class="text-sm font-semibold text-rose-950">Calculando...</div>
+                </div>
+
+                <div class="bg-gradient-to-br from-white to-rose-50/95 backdrop-blur-md border border-rose-200 rounded-2xl p-4 card-soft-shadow">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-bold text-red-600 uppercase tracking-wider">💍 Esposos para siempre</span>
+                        <span class="text-xs font-semibold text-rose-600">02 Dic 2006</span>
+                    </div>
+                    <div id="timer-married" class="text-base font-bold text-rose-950 mb-3">Calculando...</div>
+                    
+                    <div class="grid grid-cols-3 gap-2.5 pt-2.5 border-t border-rose-100 text-center">
+                        <div class="bg-rose-50/90 border border-rose-100 rounded-xl py-1.5">
+                            <span id="live-hours" class="block text-lg font-bold text-rose-600">00</span>
+                            <span class="text-[10px] text-rose-800/70 uppercase font-medium">Horas</span>
+                        </div>
+                        <div class="bg-rose-50/90 border border-rose-100 rounded-xl py-1.5">
+                            <span id="live-mins" class="block text-lg font-bold text-rose-600">00</span>
+                            <span class="text-[10px] text-rose-800/70 uppercase font-medium">Minutos</span>
+                        </div>
+                        <div class="bg-rose-50/90 border border-rose-100 rounded-xl py-1.5">
+                            <span id="live-secs" class="block text-lg font-bold text-red-600 animate-pulse">00</span>
+                            <span class="text-[10px] text-rose-800/70 uppercase font-medium">Segundos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3 flex space-x-3">
+                <button onclick="goToScreen(1)" class="px-4 py-3.5 rounded-2xl bg-white/85 border border-rose-200 text-rose-600 font-semibold text-sm active:scale-95 transition">←</button>
+                <button onclick="goToScreen(3)" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-semibold text-sm shadow-md active:scale-95 transition">
+                    Nuestros Recuerdos →
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PANTALLA 3: GALERÍA DE 6 RECUERDOS CON TUS FRASES
+             ========================================================= -->
+        <section id="screen-3" class="screen z-10">
+            <div class="text-center mt-1">
+                <h2 class="font-romantic text-4xl text-rose-600 rose-glow">Lo que guardo en mi alma</h2>
+                <p class="text-xs text-rose-800/75">Toca la foto para leer el recuerdo o desliza ↔ ✨</p>
+            </div>
+
+            <div class="my-auto flex flex-col items-center">
+                <div id="polaroid-wrapper" class="w-72 h-96 perspective-1000 cursor-pointer" onclick="flipPolaroid()">
+                    <div id="polaroid-card" class="polaroid-inner">
+                        <div class="polaroid-front bg-white p-3.5 pb-12 shadow-[0_15px_35px_rgba(225,29,72,0.16)] border border-rose-100 flex flex-col justify-between">
+                            <div class="w-full h-72 bg-rose-50 rounded-xl overflow-hidden relative flex items-center justify-center">
+                                <img id="gallery-img" src="" alt="Recuerdo" class="w-full h-full object-cover transition-opacity duration-300">
+                            </div>
+                            <div class="text-center mt-2">
+                                <p id="gallery-title" class="font-romantic text-2xl text-rose-700">Nuestro Amor</p>
+                            </div>
+                        </div>
+
+                        <div class="polaroid-back bg-gradient-to-br from-white via-rose-50 to-rose-100 p-6 shadow-[0_15px_35px_rgba(225,29,72,0.16)] flex flex-col justify-center items-center text-center border-4 border-white">
+                            <span class="text-3xl mb-2">💌</span>
+                            <h3 id="gallery-back-title" class="font-serif-elegant font-bold text-rose-700 text-base mb-3">Recuerdo</h3>
+                            <p id="gallery-message" class="font-serif-elegant italic text-rose-950/90 text-[15px] leading-relaxed">
+                                "Recuerdo muy bien cuando te vi por primera vez..."
+                            </p>
+                            <span class="mt-5 text-[11px] text-red-600 font-semibold uppercase tracking-wider">Toca para volver a la foto ↻</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-6 mt-4">
+                    <button onclick="prevPhoto()" class="w-10 h-10 rounded-full bg-white border border-rose-200 shadow-sm flex items-center justify-center text-rose-600 active:scale-90 transition">◀</button>
+                    <span id="photo-counter" class="text-xs font-semibold text-rose-700 tracking-widest">1 / 6</span>
+                    <button onclick="nextPhoto()" class="w-10 h-10 rounded-full bg-white border border-rose-200 shadow-sm flex items-center justify-center text-rose-600 active:scale-90 transition">▶</button>
+                </div>
+            </div>
+
+            <div class="mb-3 flex space-x-3">
+                <button onclick="goToScreen(2)" class="px-4 py-3.5 rounded-2xl bg-white/85 border border-rose-200 text-rose-600 font-semibold text-sm active:scale-95 transition">←</button>
+                <button onclick="goToScreen(4)" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-semibold text-sm shadow-md active:scale-95 transition">
+                    Mensajes Secretos →
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PANTALLA 4: MENSAJES DE AMOR
+             ========================================================= -->
+        <section id="screen-4" class="screen z-10">
+            <div class="text-center mt-1">
+                <h2 class="font-romantic text-4xl text-rose-600 rose-glow">Por qué te amo tanto</h2>
+                <p class="text-xs text-rose-800/75">Toca cada detalle para descubrir lo que siento</p>
+            </div>
+
+            <div class="my-auto">
+                <div class="grid grid-cols-3 gap-3.5 mb-5" id="love-stars-grid"></div>
+                <div id="love-message-box" class="min-h-[120px] bg-white/95 backdrop-blur-md border border-rose-200 rounded-2xl p-5 flex flex-col justify-center items-center text-center card-soft-shadow transition-all duration-300">
+                    <p id="love-message-text" class="font-serif-elegant italic text-base text-rose-900 leading-relaxed">
+                        🌸 Toca un símbolo arriba para leer mi mensaje...
+                    </p>
+                </div>
+            </div>
+
+            <div class="mb-3 flex space-x-3">
+                <button onclick="goToScreen(3)" class="px-4 py-3.5 rounded-2xl bg-white/85 border border-rose-200 text-rose-600 font-semibold text-sm active:scale-95 transition">←</button>
+                <button onclick="goToScreen(5)" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-semibold text-sm shadow-md active:scale-95 transition">
+                    Sorpresa Final ❤️
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PANTALLA 5: CIERRE ROMÁNTICO + BOTÓN DE CANCIÓN ESPECIAL
+             ========================================================= -->
+        <section id="screen-5" class="screen z-10 text-center">
+            <div class="mt-1">
+                <span class="text-3xl animate-heartbeat inline-block">❤️</span>
+            </div>
+
+            <div class="my-auto bg-white/95 backdrop-blur-md border border-rose-200 rounded-3xl p-5 card-soft-shadow">
+                <p class="text-[11px] uppercase tracking-widest text-rose-500 font-semibold mb-2">Más de 20 años de amor</p>
+                
+                <blockquote class="font-romantic text-4xl sm:text-5xl text-red-600 rose-glow leading-snug mb-4">
+                    "Conocerte fue mi suerte, amarte es un placer"
+                </blockquote>
+
+                <div class="w-16 h-0.5 bg-rose-200 mx-auto mb-3"></div>
+
+                <p class="font-serif-elegant italic text-sm text-rose-950/90 leading-relaxed mb-3">
+                    "Recuerdo siempre que soy un hombre muy feliz gracias a ti. Han pasado más de veinte años desde que te vi por primera vez, y mi corazón sigue latiendo igual de fuerte cada vez que estás cerca."
+                </p>
+
+                <p class="font-serif-elegant font-semibold text-base text-rose-700">
+                    Te amo con toda mi alma, Carlos ❤️
+                </p>
+            </div>
+
+            <div class="mb-2 space-y-2">
+                <button onclick="openSpecialSongScreen()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-500 text-white font-semibold text-sm shadow-[0_10px_25px_rgba(225,29,72,0.38)] active:scale-95 transition flex items-center justify-center space-x-2">
+                    <span>🎶</span>
+                    <span>una cancion para ti "Bonita"</span>
+                    <span>❤️</span>
+                </button>
+
+                <button onclick="celebrateLove()" class="w-full py-2.5 rounded-2xl bg-white/90 border border-rose-200 text-rose-700 font-semibold text-xs shadow-sm active:scale-95 transition">
+                    Lluvia de amor para ti 💖✨
+                </button>
+
+                <button onclick="goToScreen(1)" class="w-full py-1.5 text-xs text-rose-800/75 hover:text-rose-950 font-medium transition">
+                    Volver a ver desde el inicio ↺
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PANTALLA 6: VENTANA ESPECIAL "SIETE DE FEBRERO" + LETRA
+             ========================================================= -->
+        <section id="screen-6" class="screen z-20">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-rose-200/80">
+                <button onclick="closeSpecialSongScreen()" class="px-3 py-2 rounded-xl bg-white/90 border border-rose-200 text-rose-700 font-semibold text-xs active:scale-95 transition flex items-center space-x-1">
+                    <span>←</span>
+                    <span>Volver</span>
+                </button>
+
+                <button id="special-song-toggle" onclick="toggleSpecialSong()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-semibold text-xs shadow-sm active:scale-95 transition flex items-center space-x-1.5">
+                    <span id="special-song-icon">⏸️</span>
+                    <span id="special-song-label">Pausar</span>
+                </button>
+            </div>
+
+            <div class="text-center pt-3 pb-2">
+                <span class="inline-block px-3 py-0.5 rounded-full bg-rose-100/90 text-rose-700 text-[10px] font-semibold uppercase tracking-widest mb-1">
+                    Canción dedicada para ti
+                </span>
+                <h2 class="font-romantic text-4xl text-red-600 rose-glow leading-none">
+                    Siete de Febrero
+                </h2>
+                <p id="special-song-status" class="text-[11px] text-rose-800/75 font-medium mt-1">
+                    Reproduciendo para mi Bonita ❤️
+                </p>
+            </div>
+
+            <div class="lyrics-scroll flex-1 my-2 bg-white/95 backdrop-blur-md border border-rose-200 rounded-3xl px-5 py-6 card-soft-shadow overflow-y-auto text-center space-y-5">
+                <p class="font-serif-elegant text-[16px] text-rose-950 leading-[1.85]">
+                    Era un siete de febrero, del año dos mil,<br>
+                    cuando el destino te puso frente a mí.<br>
+                    Tan radiante como el sol de la mañana,<br>
+                    tan hermosa que mi alma se enamoraba.
+                </p>
+
+                <p class="font-serif-elegant text-[16px] text-rose-950 leading-[1.85]">
+                    Quise acercarme, decirte alguna cosa,<br>
+                    pero caminabas, tan bella y silenciosa.<br>
+                    Y sin saber qué palabras encontrar,<br>
+                    decidí tus pasos comenzar a acompañar.
+                </p>
+
+                <p class="font-serif-elegant text-[16px] text-rose-950 leading-[1.85]">
+                    Pero de pronto te perdí entre la gente,<br>
+                    se apagó la ilusión que llevaba en mi mente.<br>
+                    Triste y sin rumbo, tuve que regresar,<br>
+                    por el mismo camino, sin poderte encontrar.
+                </p>
+
+                <p class="font-serif-elegant text-[16px] text-rose-950 leading-[1.85]">
+                    Y cuando creí que todo estaba perdido,<br>
+                    escuché tu sonrisa, tan cerca de mí.<br>
+                    Y eras tú, que venías detrás de mis pasos,<br>
+                    como si el destino nos uniera los brazos.
+                </p>
+
+                <p class="font-serif-elegant text-[16px] text-rose-950 leading-[1.85]">
+                    ¡Qué emoción tan grande sintió el corazón!<br>
+                    No te había perdido, no era una ilusión.<br>
+                    Y entre nervios y ganas de hablarte,<br>
+                    busqué mil maneras para poder acercarme.
+                </p>
+
+                <p class="font-serif-elegant italic font-semibold text-[16.5px] text-rose-700 leading-[1.85]">
+                    Y fue en Oruro, bajo aquella catedral,<br>
+                    en una esquina de la plaza principal.<br>
+                    Cuando el destino nos quiso presentar,<br>
+                    y una palabra nos hizo comenzar.
+                </p>
+
+                <p class="font-serif-elegant text-[16px] text-rose-950 leading-[1.85]">
+                    ¡Disculpa!, dijimos los dos al mismo tiempo,<br>
+                    como si nuestras almas hablaran en silencio.<br>
+                    Yo pregunté la hora, tú también querías hablar,<br>
+                    y sin saberlo, empezamos a amar.
+                </p>
+
+                <p class="font-serif-elegant text-[16px] text-rose-950 leading-[1.85]">
+                    Recuerdo aquel instante como si fuera ayer,<br>
+                    mis manos temblaban, no sabía qué hacer.<br>
+                    Tantas palabras guardadas en mi interior,<br>
+                    y solamente una pregunta salió de mi voz.
+                </p>
+
+                <p class="font-serif-elegant text-[16px] text-rose-950 leading-[1.85]">
+                    No imaginaba que aquel pequeño momento<br>
+                    sería el comienzo de un amor tan inmenso.<br>
+                    Que aquella esquina, aquella tarde de ilusión,<br>
+                    quedaría para siempre dentro de mi corazón.
+                </p>
+
+                <p class="font-serif-elegant text-[16px] text-rose-950 leading-[1.85]">
+                    Quién iba a imaginar que aquel siete de febrero,<br>
+                    un encuentro tan sencillo sería para siempre.<br>
+                    Que después de tantos pasos, de buscarte sin saber,<br>
+                    encontraría en tu mirada una razón para querer.
+                </p>
+
+                <p class="font-serif-elegant text-[16px] text-rose-950 leading-[1.85]">
+                    Y si volviera a vivir aquella historia,<br>
+                    te buscaría nuevamente entre la gente.<br>
+                    Volvería a esa plaza, a la misma catedral,<br>
+                    solo para encontrarte y volverte a enamorar.
+                </p>
+
+                <p class="font-serif-elegant italic font-semibold text-[16.5px] text-rose-700 leading-[1.85]">
+                    Y fue en Oruro, bajo aquella catedral,<br>
+                    en una esquina de la plaza principal.<br>
+                    Cuando el destino nos quiso presentar,<br>
+                    y una palabra nos hizo comenzar.
+                </p>
+
+                <p class="font-serif-elegant text-[16px] text-rose-950 leading-[1.85]">
+                    ¡Disculpa!, dijimos los dos al mismo tiempo,<br>
+                    y comenzó la historia más bonita que recuerdo.<br>
+                    Desde aquel día no he dejado de quererte,<br>
+                    y le doy gracias a la vida por tenerte.
+                </p>
+
+                <div class="pt-2 pb-3 border-t border-rose-100">
+                    <p class="font-serif-elegant italic font-semibold text-[17px] text-red-600 leading-[1.9]">
+                        Siete de febrero del año dos mil...<br>
+                        mi vida cambió cuando te vi.<br>
+                        Y aunque pasen los años, amor,<br>
+                        aquel primer encuentro...<br>
+                        seguirá viviendo en mi corazón. Te Amo mi Bonita !!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const SECRET_DAY = "02";
+        const SECRET_MONTH = "12";
+        const SECRET_YEAR = "2006";
+
+        function populateDateSelectors() {
+            const daySelect = document.getElementById('select-day');
+            if (daySelect) {
+                daySelect.innerHTML = '<option value="">Día</option>';
+                for (let d = 1; d <= 31; d++) {
+                    const val = String(d).padStart(2, '0');
+                    const opt = document.createElement('option');
+                    opt.value = val;
+                    opt.textContent = val;
+                    daySelect.appendChild(opt);
+                }
+            }
+
+            const yearSelect = document.getElementById('select-year');
+            if (yearSelect) {
+                yearSelect.innerHTML = '<option value="">Año</option>';
+                const currentYear = new Date().getFullYear();
+                for (let y = currentYear; y >= 1995; y--) {
+                    const opt = document.createElement('option');
+                    opt.value = String(y);
+                    opt.textContent = String(y);
+                    yearSelect.appendChild(opt);
+                }
+            }
+        }
+        populateDateSelectors();
+
+        function checkDatePassword() {
+            const day = document.getElementById('select-day').value;
+            const month = document.getElementById('select-month').value;
+            const year = document.getElementById('select-year').value;
+            const errorEl = document.getElementById('lock-error');
+            const lockCard = document.getElementById('lock-card');
+
+            if (day === SECRET_DAY && month === SECRET_MONTH && year === SECRET_YEAR) {
+                errorEl.classList.add('hidden');
+                if (navigator.vibrate) navigator.vibrate([40, 30, 60]);
+
+                playAudioNow();
+                document.getElementById('top-bar').classList.remove('hidden');
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 55,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#e11d48', '#fb7185', '#ffffff']
+                    });
+                }
+
+                goToScreen(1);
+            } else {
+                if (navigator.vibrate) navigator.vibrate(120);
+                errorEl.classList.remove('hidden');
+                lockCard.classList.remove('animate-shake');
+                void lockCard.offsetWidth;
+                lockCard.classList.add('animate-shake');
+            }
+        }
+
+        const AUDIO_SOURCES = [
+            "https://raw.githubusercontent.com/CarlosNatas/music/f0034068cef29aae4f9f97bbc5768eb2973f6d86/am.mp3",
+            "https://raw.githubusercontent.com/CarlosNatas/music/main/am.mp3"
+        ];
+
+        const SPECIAL_SONG_SOURCES = [
+            "https://raw.githubusercontent.com/CarlosNatas/music/514aad1af23da202c34efda3149fdb518542e24a/Siete%20de%20febrero.mp3",
+            "https://raw.githubusercontent.com/CarlosNatas/music/main/Siete%20de%20febrero.mp3"
+        ];
+
+        const audioEl = document.getElementById('bg-music');
+        audioEl.volume = 0.85;
+        let currentSourceIndex = 0;
+        let isPlaying = false;
+        let wasBgMusicPlayingBeforeSpecial = false;
+
+        const specialAudioEl = document.getElementById('special-song');
+        specialAudioEl.volume = 0.9;
+        let currentSpecialIndex = 0;
+        let isSpecialPlaying = false;
+
+        function setAudioSource(idx) {
+            currentSourceIndex = idx;
+            audioEl.src = AUDIO_SOURCES[idx];
+            audioEl.load();
+        }
+        setAudioSource(0);
+
+        function setSpecialSource(idx) {
+            currentSpecialIndex = idx;
+            specialAudioEl.src = SPECIAL_SONG_SOURCES[idx];
+            specialAudioEl.load();
+        }
+        setSpecialSource(0);
+
+        function syncMusicUI(playing) {
+            isPlaying = playing;
+            const icon = document.getElementById('music-icon');
+            const text = document.getElementById('music-text');
+            const banner = document.getElementById('audio-status-banner');
+            if (playing) {
+                icon.textContent = '🎵';
+                text.textContent = 'Sonando';
+                banner.classList.add('hidden');
+            } else {
+                icon.textContent = '🔇';
+                text.textContent = 'Música';
+            }
+        }
+
+        function syncSpecialSongUI(playing) {
+            isSpecialPlaying = playing;
+            const icon = document.getElementById('special-song-icon');
+            const label = document.getElementById('special-song-label');
+            const status = document.getElementById('special-song-status');
+
+            if (playing) {
+                icon.textContent = '⏸️';
+                label.textContent = 'Pausar';
+                status.textContent = 'Reproduciendo para mi Bonita ❤️';
+            } else {
+                icon.textContent = '▶️';
+                label.textContent = 'Escuchar';
+                status.textContent = 'Canción en pausa • Toca Escuchar';
+            }
+        }
+
+        function showAudioBanner(msg) {
+            const banner = document.getElementById('audio-status-banner');
+            const textEl = document.getElementById('audio-status-text');
+            textEl.textContent = msg;
+            banner.classList.remove('hidden');
+        }
+
+        audioEl.addEventListener('play', () => syncMusicUI(true));
+        audioEl.addEventListener('pause', () => syncMusicUI(false));
+        audioEl.addEventListener('ended', () => syncMusicUI(false));
+        audioEl.addEventListener('error', () => {
+            if (currentSourceIndex + 1 < AUDIO_SOURCES.length) {
+                setAudioSource(currentSourceIndex + 1);
+                if (isPlaying) audioEl.play().catch(() => {});
+            } else {
+                syncMusicUI(false);
+            }
+        });
+
+        specialAudioEl.addEventListener('play', () => syncSpecialSongUI(true));
+        specialAudioEl.addEventListener('pause', () => syncSpecialSongUI(false));
+        specialAudioEl.addEventListener('ended', () => {
+            syncSpecialSongUI(false);
+            document.getElementById('special-song-status').textContent = 'Terminó la canción • Te amo mi Bonita ❤️';
+        });
+        specialAudioEl.addEventListener('error', () => {
+            if (currentSpecialIndex + 1 < SPECIAL_SONG_SOURCES.length) {
+                setSpecialSource(currentSpecialIndex + 1);
+                specialAudioEl.play().catch(() => {});
+            } else {
+                syncSpecialSongUI(false);
+                document.getElementById('special-song-status').textContent = 'No se pudo cargar el audio de Siete de febrero.';
+            }
+        });
+
+        async function playAudioNow() {
+            try {
+                await audioEl.play();
+                syncMusicUI(true);
+                return true;
+            } catch (err) {
+                syncMusicUI(false);
+                showAudioBanner("Toca 'Música' arriba para escuchar nuestra canción.");
+                return false;
+            }
+        }
+
+        function toggleMusic() {
+            if (!audioEl.paused) {
+                audioEl.pause();
+                syncMusicUI(false);
+            } else {
+                playAudioNow();
+            }
+        }
+
+        async function openSpecialSongScreen() {
+            if (navigator.vibrate) navigator.vibrate([35, 30, 50]);
+
+            wasBgMusicPlayingBeforeSpecial = !audioEl.paused;
+            if (!audioEl.paused) {
+                audioEl.pause();
+                syncMusicUI(false);
+            }
+
+            document.getElementById('top-bar').classList.add('hidden');
+            document.getElementById('audio-status-banner').classList.add('hidden');
+
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-6').classList.add('active');
+            document.querySelector('#screen-6 .lyrics-scroll').scrollTop = 0;
+
+            celebrateLove();
+
+            try {
+                specialAudioEl.currentTime = 0;
+                await specialAudioEl.play();
+                syncSpecialSongUI(true);
+            } catch (e) {
+                syncSpecialSongUI(false);
+                document.getElementById('special-song-status').textContent = 'Toca "Escuchar" para iniciar la canción ❤️';
+            }
+        }
+
+        async function toggleSpecialSong() {
+            if (!specialAudioEl.paused) {
+                specialAudioEl.pause();
+                syncSpecialSongUI(false);
+            } else {
+                try {
+                    await specialAudioEl.play();
+                    syncSpecialSongUI(true);
+                } catch (e) {
+                    syncSpecialSongUI(false);
+                }
+            }
+        }
+
+        function closeSpecialSongScreen() {
+            if (navigator.vibrate) navigator.vibrate(25);
+
+            if (!specialAudioEl.paused) {
+                specialAudioEl.pause();
+                syncSpecialSongUI(false);
+            }
+
+            document.getElementById('top-bar').classList.remove('hidden');
+            goToScreen(5);
+
+            if (wasBgMusicPlayingBeforeSpecial) {
+                playAudioNow();
+            }
+        }
+
+        let currentScreen = 0;
+
+        function goToScreen(screenNum) {
+            if (navigator.vibrate) navigator.vibrate(25);
+
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen-${screenNum}`).classList.add('active');
+            currentScreen = screenNum;
+
+            const dots = document.getElementById('progress-dots').children;
+            for (let i = 0; i < dots.length; i++) {
+                if (i + 1 === screenNum) {
+                    dots[i].className = 'w-6 h-1.5 rounded-full bg-rose-600 transition-all duration-300';
+                } else if (i + 1 < screenNum) {
+                    dots[i].className = 'w-2 h-1.5 rounded-full bg-rose-400 transition-all duration-300';
+                } else {
+                    dots[i].className = 'w-2 h-1.5 rounded-full bg-rose-200 transition-all duration-300';
+                }
+            }
+
+            if (screenNum === 5) celebrateLove();
+        }
+
+        const dateMet = new Date(2000, 1, 7, 0, 0, 0);
+        const dateDating = new Date(2000, 2, 1, 0, 0, 0);
+        const dateMarried = new Date(2006, 11, 2, 0, 0, 0);
+
+        function calculateExactDuration(startDate, endDate) {
+            let years = endDate.getFullYear() - startDate.getFullYear();
+            let months = endDate.getMonth() - startDate.getMonth();
+            let days = endDate.getDate() - startDate.getDate();
+
+            if (days < 0) {
+                months--;
+                const prevMonth = new Date(endDate.getFullYear(), endDate.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+            return `${years} años, ${months} meses y ${days} días`;
+        }
+
+        function updateTimers() {
+            const now = new Date();
+            document.getElementById('timer-met').textContent = calculateExactDuration(dateMet, now);
+            document.getElementById('timer-dating').textContent = calculateExactDuration(dateDating, now);
+            document.getElementById('timer-married').textContent = calculateExactDuration(dateMarried, now);
+
+            document.getElementById('live-hours').textContent = String(now.getHours()).padStart(2, '0');
+            document.getElementById('live-mins').textContent = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('live-secs').textContent = String(now.getSeconds()).padStart(2, '0');
+        }
+        setInterval(updateTimers, 1000);
+        updateTimers();
+
+        const photos = [
+            {
+                id: "1Fpq845afTKW9vplqsvT6tcgTCycfYtOk",
+                title: "Cuando te vi por primera vez",
+                message: "Recuerdo muy bien cuando te vi por primera vez... El mundo entero pareció detenerse y supe al instante que tú eras el amor de mi vida."
+            },
+            {
+                id: "1CN7OA4hATXYmTaUNazPupon9tb7jAuZM",
+                title: "Tu voz y tu belleza",
+                message: "Recuerdo cuando te hablé por primera vez, recuerdo el sonido tan dulce de tu voz y tu pelo tan hermoso brillando frente a mí."
+            },
+            {
+                id: "1o4xdd5f4Ya_zsFxgyUa8R7LAzTtuvnQO",
+                title: "Temblando de amor por ti",
+                message: "Recuerdo cómo yo temblaba al hablarte, con el corazón latiendo a mil por hora, queriendo encontrar las palabras perfectas para enamorarte."
+            },
+            {
+                id: "1wTOPoC_5VxsvkanZAIsuUEGoym-8TRro",
+                title: "Cuando me dijiste que sí",
+                message: "Recuerdo con emoción infinita el instante en que me dijiste que sí... Ese día empezó la historia más maravillosa que jamás pude soñar."
+            },
+            {
+                id: "1ovosHE-9kyk98xnkYiXe4vtwan5UfC9f",
+                title: "Más de 20 años de amor",
+                message: "Son más de 20 años de amor a tu lado, construyendo un hogar, superando cada prueba de la mano y amándote más con cada amanecer."
+            },
+            {
+                id: "1I8GA6CvwJYUb61ZY6gVw9Nrro4nVKJIB",
+                title: "Feliz gracias a ti",
+                message: "Recuerdo siempre que soy un hombre muy feliz gracias a ti. Eres mi esposa, mi compañera eterna y mi mayor bendición, mi Bonita."
+            }
+        ];
+
+        let currentPhotoIndex = 0;
+        let isFlipped = false;
+
+        function renderPhoto() {
+            const photo = photos[currentPhotoIndex];
+            const imgEl = document.getElementById('gallery-img');
+            
+            if (isFlipped) {
+                document.getElementById('polaroid-card').classList.remove('polaroid-flipped');
+                isFlipped = false;
+            }
+
+            const primaryUrl = `https://drive.google.com/thumbnail?id=${photo.id}&sz=w1000`;
+            const backupUrl = `https://lh3.googleusercontent.com/d/${photo.id}=w1000`;
+
+            imgEl.onerror = function() {
+                if (this.src !== backupUrl) this.src = backupUrl;
+            };
+            imgEl.src = primaryUrl;
+
+            document.getElementById('gallery-title').textContent = photo.title;
+            document.getElementById('gallery-back-title').textContent = photo.title;
+            document.getElementById('gallery-message').textContent = `"${photo.message}"`;
+            document.getElementById('photo-counter').textContent = `${currentPhotoIndex + 1} / ${photos.length}`;
+        }
+
+        function flipPolaroid() {
+            if (navigator.vibrate) navigator.vibrate(25);
+            isFlipped = !isFlipped;
+            document.getElementById('polaroid-card').classList.toggle('polaroid-flipped');
+        }
+
+        function nextPhoto() {
+            if (navigator.vibrate) navigator.vibrate(20);
+            currentPhotoIndex = (currentPhotoIndex + 1) % photos.length;
+            renderPhoto();
+        }
+
+        function prevPhoto() {
+            if (navigator.vibrate) navigator.vibrate(20);
+            currentPhotoIndex = (currentPhotoIndex - 1 + photos.length) % photos.length;
+            renderPhoto();
+        }
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const polaroidWrapper = document.getElementById('polaroid-wrapper');
+
+        polaroidWrapper.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        polaroidWrapper.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 45) {
+                if (diff > 0) nextPhoto();
+                else prevPhoto();
+            }
+        }, { passive: true });
+
+        photos.forEach(p => {
+            const preload = new Image();
+            preload.src = `https://drive.google.com/thumbnail?id=${p.id}&sz=w1000`;
+        });
+        renderPhoto();
+
+        const loveReasons = [
+            { icon: "👀", text: "Porque desde el primer día que te vi, mis ojos solo saben buscarte a ti." },
+            { icon: "🎶", text: "Por tu voz tan dulce, que sigue siendo mi melodía favorita después de más de 20 años." },
+            { icon: "✨", text: "Por tu pelo tan hermoso y esa sonrisa que ilumina cada rincón de mi vida." },
+            { icon: "💓", text: "Porque aún me haces sentir esa emoción en el pecho igual que cuando temblaba al hablarte." },
+            { icon: "💍", text: "Por haberme dicho que sí y haberme regalado los años más plenos de mi existencia." },
+            { icon: "🌟", text: "Porque soy un hombre profundamente feliz gracias a ti y al amor que compartimos." }
+        ];
+
+        const starsGrid = document.getElementById('love-stars-grid');
+        loveReasons.forEach((reason) => {
+            const btn = document.createElement('button');
+            btn.className = "h-20 rounded-2xl bg-white/90 border border-rose-200 flex flex-col items-center justify-center card-soft-shadow active:scale-90 transition hover:bg-rose-50";
+            btn.innerHTML = `<span class="text-2xl mb-1 animate-pulse">${reason.icon}</span><span class="text-[10px] font-medium text-rose-600">Tócame</span>`;
+            btn.onclick = () => {
+                if (navigator.vibrate) navigator.vibrate(30);
+                btn.classList.add('bg-rose-100', 'border-rose-400');
+                const msgBox = document.getElementById('love-message-box');
+                const msgText = document.getElementById('love-message-text');
+                
+                msgBox.style.transform = "scale(0.97)";
+                setTimeout(() => {
+                    msgText.textContent = `"${reason.text}"`;
+                    msgBox.style.transform = "scale(1)";
+                }, 150);
+            };
+            starsGrid.appendChild(btn);
+        });
+
+        function celebrateLove() {
+            if (navigator.vibrate) navigator.vibrate([40, 40, 80]);
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 85,
+                    origin: { y: 0.6 },
+                    colors: ['#e11d48', '#f43f5e', '#fda4af', '#ffffff']
+                });
+            }
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            for (let i = 0; i < 16; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 10 + 5;
+                p.style.width = `${size}px`;
+                p.style.height = `${size}px`;
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.animationDuration = `${Math.random() * 9 + 8}s`;
+                p.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+    </script>
+</body>
+</html>
